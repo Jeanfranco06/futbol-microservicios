@@ -16,10 +16,14 @@ import static org.springframework.web.reactive.function.server.ServerResponse.ok
 public class StaticFrontendRouter {
 
     @Bean
-    public RouterFunction<ServerResponse> indexRouter(
-            @Value("classpath:/static/index.html") final Resource indexHtml) {
+    public RouterFunction<ServerResponse> frontendRouter(
+            @Value("classpath:/static/index.html") final Resource indexHtml,
+            @Value("classpath:/static/admin.html") final Resource adminHtml) {
         return route(GET("/"), request -> ok()
-                .contentType(MediaType.TEXT_HTML)
-                .bodyValue(indexHtml));
+                        .contentType(MediaType.TEXT_HTML)
+                        .bodyValue(indexHtml))
+                .andRoute(GET("/admin"), request -> ok()
+                        .contentType(MediaType.TEXT_HTML)
+                        .bodyValue(adminHtml));
     }
 }
