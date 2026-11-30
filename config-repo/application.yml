@@ -2,6 +2,15 @@
 # Fútbol Microservicios - Configuración Global Compartida (config-repo)
 # ==============================================================================
 
+spring:
+  cloud:
+    loadbalancer:
+      # Eureka mantiene su propia cache. Round Robin es el algoritmo por defecto.
+      cache:
+        enabled: false
+      retry:
+        enabled: false
+
 info:
   app:
     name: "Fútbol Microservicios"
