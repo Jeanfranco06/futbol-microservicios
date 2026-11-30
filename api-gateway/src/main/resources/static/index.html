@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutebolTv · Microservicios</title>
+    <link rel="icon" type="image/png" href="/img/futeboltv-logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- Header Principal Verde FutebolTv -->
+    <header class="liga-header sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <a href="#inicio" onclick="cambiarVista('inicio'); return false;" class="flex items-center gap-3 text-white">
+                    <div class="bg-slate-900/90 border border-green-700/60 px-2.5 py-1 rounded-lg shadow-sm flex items-center justify-center">
+                        <img src="/img/futeboltv-logo.png" alt="FutebolTv" class="h-9 w-auto object-contain">
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg tracking-tight block leading-none">FutebolTv</span>
+                        <span class="text-xs text-green-200 font-medium">Arquitectura de Microservicios · Eureka + Gateway</span>
+                    </div>
+                </a>
+
+                <nav class="flex items-center gap-5 text-sm font-medium overflow-x-auto">
+                    <button type="button" data-vista="inicio" class="nav-tab active py-2 whitespace-nowrap" onclick="cambiarVista('inicio')">Inicio</button>
+                    <button type="button" data-vista="encuentros" class="nav-tab py-2 whitespace-nowrap" onclick="cambiarVista('encuentros')">Registrar Resultados</button>
+                    <button type="button" data-vista="posiciones" class="nav-tab py-2 whitespace-nowrap" onclick="cambiarVista('posiciones')">Posiciones</button>
+                    <button type="button" data-vista="clubes" class="nav-tab py-2 whitespace-nowrap" onclick="cambiarVista('clubes')">Clubes</button>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="recargarTodo()" title="Actualizar datos"
+                            class="inline-flex items-center gap-1.5 bg-green-800 hover:bg-green-700 text-white border border-green-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                        <i class="fa-solid fa-rotate"></i> Actualizar
+                    </button>
+                    <button type="button" onclick="cambiarVista('encuentros')"
+                            class="inline-flex items-center gap-1.5 bg-white text-green-900 hover:bg-green-50 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-plus"></i> Nuevo Partido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast de notificaciones -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1">
+
+        <!-- VISTA 1: INICIO -->
+        <section id="vista-inicio" class="vista-panel">
+            <!-- Hero Principal -->
+            <div class="bg-green-900 text-white border-b border-green-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-block bg-green-800 text-green-100 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-700">
+                                Temporada 2026 · Sistema Distribuido
+                            </span>
+                            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                                Liga de Fútbol · Microservicios
+                            </h1>
+                            <div class="flex flex-wrap gap-6 pt-1 text-sm text-green-100">
+                                <div><span id="kpi-clubes" class="font-extrabold text-xl text-white">0</span> <span class="text-green-200 ml-1">Clubes</span></div>
+                                <div><span id="kpi-partidos" class="font-extrabold text-xl text-white">0</span> <span class="text-green-200 ml-1">Partidos</span></div>
+                                <div><span id="kpi-goles" class="font-extrabold text-xl text-white">0</span> <span class="text-green-200 ml-1">Goles</span></div>
+                                <div><span id="kpi-promedio" class="font-extrabold text-xl text-white">0.00</span> <span class="text-green-200 ml-1">Goles / partido</span></div>
+                            </div>
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <button type="button" onclick="cambiarVista('encuentros')" class="bg-white text-green-900 hover:bg-green-50 font-bold text-sm px-5 py-2.5 rounded-lg transition">
+                                    <i class="fa-solid fa-futbol mr-1.5"></i> Registrar Resultado
+                                </button>
+                                <button type="button" onclick="cambiarVista('posiciones')" class="bg-green-800 text-white hover:bg-green-700 border border-green-700 font-semibold text-sm px-5 py-2.5 rounded-lg transition">
+                                    Ver Tabla Completa
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta Último Resultado -->
+                        <div class="lg:col-span-5">
+                            <div id="hero-partido-destacado" class="bg-white text-slate-900 rounded-xl p-5 shadow-md border border-slate-200">
+                                <p class="text-sm text-slate-500 text-center py-6">Cargando último encuentro...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tira de Clubes Participantes -->
+            <div class="bg-white border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                    <div id="home-strip-clubes" class="flex items-center justify-center flex-wrap gap-3 sm:gap-5"></div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+                <!-- ESTADO EN VIVO DE MICROSERVICIOS (útil para demo 1 PC / 3 PCs) -->
+                <section class="space-y-3">
+                    <div class="section-bar">
+                        <h2 class="font-extrabold text-sm uppercase tracking-wider">
+                            <i class="fa-solid fa-network-wired mr-1.5"></i> Estado de Microservicios (Descubiertos vía Eureka)
+                        </h2>
+                        <span class="text-xs text-green-100 font-semibold">Entrada única: API Gateway (:8080)</span>
+                    </div>
+                    <div id="microservicios-status-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- SECCIÓN TABLA DE POSICIONES -->
+                <section class="space-y-4">
+                    <div class="section-bar">
+                        <h2 class="font-extrabold text-sm uppercase tracking-wider">Tabla de Posiciones</h2>
+                        <button type="button" onclick="cambiarVista('posiciones')" class="text-xs font-bold text-green-100 hover:text-white">
+                            Ver detalle <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="liga-card p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-green-800 text-white flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </span>
+                                <span class="font-bold text-base text-slate-900">Clasificación General</span>
+                                <span id="badge-puntaje-config" class="text-xs bg-green-50 text-green-800 border border-green-200 font-semibold px-2.5 py-0.5 rounded-full">
+                                    3 pts victoria · 1 empate · 0 derrota
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="recalcularTabla()" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg">
+                                    <i class="fa-solid fa-calculator text-green-700 mr-1"></i> Recalcular (MS3)
+                                </button>
+                                <button type="button" onclick="exportarTablaCSV()" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg">
+                                    <i class="fa-solid fa-file-csv text-green-700 mr-1"></i> Exportar CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-center">
+                                <thead>
+                                    <tr class="text-xs uppercase text-slate-400 border-b border-slate-200">
+                                        <th class="py-2.5 px-2 text-left">#</th>
+                                        <th class="py-2.5 px-3 text-left">Equipo</th>
+                                        <th class="py-2.5 px-2">PJ</th>
+                                        <th class="py-2.5 px-2">PG</th>
+                                        <th class="py-2.5 px-2">PE</th>
+                                        <th class="py-2.5 px-2">PP</th>
+                                        <th class="py-2.5 px-2">GF</th>
+                                        <th class="py-2.5 px-2">GC</th>
+                                        <th class="py-2.5 px-2">DIF</th>
+                                        <th class="py-2.5 px-3 text-right">PTOS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="home-tabla-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN ÚLTIMOS RESULTADOS -->
+                <section class="space-y-4">
+                    <div class="section-bar">
+                        <h2 class="font-extrabold text-sm uppercase tracking-wider">Últimos Resultados Registrados</h2>
+                        <button type="button" onclick="cambiarVista('encuentros')" class="text-xs font-bold text-green-100 hover:text-white">
+                            Gestionar encuentros <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div id="home-partidos-lista" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- VISTA 2: REGISTRAR RESULTADOS Y ENCUENTROS -->
+        <section id="vista-encuentros" class="vista-panel hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+                <div class="section-bar">
+                    <h2 class="font-extrabold text-sm uppercase tracking-wider">
+                        <i class="fa-solid fa-futbol mr-1.5"></i> Registro de Resultados de Encuentros (encuentro-service)
+                    </h2>
+                    <span class="text-xs text-green-100">Flujo: Gateway → MS1 → MS2 (valida) & MS3 (actualiza tabla)</span>
+                </div>
+
+                <!-- Formulario de Registro / Edición -->
+                <div class="liga-card p-6">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                        <h3 id="form-encuentro-titulo" class="font-bold text-lg text-slate-900">Registrar Nuevo Resultado</h3>
+                        <button type="button" id="btn-cancelar-edicion-encuentro" onclick="cancelarEdicionEncuentro()"
+                                class="hidden text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-300">
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                    <form id="form-encuentro" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <input type="hidden" id="enc-id">
+
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Equipo Local</label>
+                            <select id="enc-local" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-700"></select>
+                        </div>
+
+                        <div class="md:col-span-1">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1 text-center">Goles L</label>
+                            <input type="number" id="enc-goles-local" min="0" value="0" required
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+
+                        <div class="md:col-span-1">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1 text-center">Goles V</label>
+                            <input type="number" id="enc-goles-visitante" min="0" value="0" required
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Equipo Visitante</label>
+                            <select id="enc-visitante" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-700"></select>
+                        </div>
+
+                        <div class="md:col-span-1">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Jornada</label>
+                            <input type="number" id="enc-jornada" min="1" value="1" required
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Fecha</label>
+                            <input type="date" id="enc-fecha" required
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+
+                        <div class="md:col-span-9">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Estadio (opcional, si se deja vacío toma el del local)</label>
+                            <input type="text" id="enc-estadio" placeholder="Ej. Estadio Santiago Bernabéu"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <button type="submit" class="w-full liga-btn-primary font-bold text-sm px-4 py-2.5 rounded-lg">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> <span id="btn-guardar-encuentro-texto">Guardar Resultado</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Filtros y Listado de Encuentros -->
+                <div class="liga-card p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="font-bold text-base text-slate-900">Historial de Encuentros</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filtro-enc-equipo" onchange="filtrarEncuentros()"
+                                    class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold bg-white">
+                                <option value="">Todos los clubes</option>
+                            </select>
+                            <input type="number" id="filtro-enc-jornada" min="1" placeholder="Jornada" oninput="filtrarEncuentros()"
+                                   class="w-24 rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white">
+                        </div>
+                    </div>
+
+                    <div id="lista-encuentros-completa" class="divide-y divide-slate-100"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 3: POSICIONES -->
+        <section id="vista-posiciones" class="vista-panel hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                <div class="section-bar">
+                    <h2 class="font-extrabold text-sm uppercase tracking-wider">
+                        <i class="fa-solid fa-trophy mr-1.5"></i> Tabla de Posiciones Oficial (estadistica-service)
+                    </h2>
+                    <button type="button" onclick="recalcularTabla()" class="bg-white text-green-900 hover:bg-green-50 text-xs font-bold px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-rotate mr-1"></i> Recalcular desde MS1 y MS2
+                    </button>
+                </div>
+
+                <div class="liga-card p-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-center">
+                            <thead>
+                                <tr class="text-xs uppercase text-slate-400 border-b border-slate-200">
+                                    <th class="py-3 px-2 text-left">#</th>
+                                    <th class="py-3 px-3 text-left">Equipo</th>
+                                    <th class="py-3 px-2">PJ</th>
+                                    <th class="py-3 px-2">PG</th>
+                                    <th class="py-3 px-2">PE</th>
+                                    <th class="py-3 px-2">PP</th>
+                                    <th class="py-3 px-2">GF</th>
+                                    <th class="py-3 px-2">GC</th>
+                                    <th class="py-3 px-2">DIF</th>
+                                    <th class="py-3 px-3 text-right">PTOS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posiciones-tabla-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-green-700"></span> Líder / Campeón</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-green-500"></span> Zona de Clasificación</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-red-600"></span> Zona de Descenso</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 4: CLUBES -->
+        <section id="vista-clubes" class="vista-panel hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+                <div class="section-bar">
+                    <h2 class="font-extrabold text-sm uppercase tracking-wider">
+                        <i class="fa-solid fa-shield-halved mr-1.5"></i> Gestión de Clubes (equipo-service)
+                    </h2>
+                    <span class="text-xs text-green-100">Haz clic en un club para consultar su perfil (MS2 → MS3 vía Eureka)</span>
+                </div>
+
+                <!-- Formulario Registrar Club -->
+                <div class="liga-card p-6">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <h3 id="form-equipo-titulo" class="font-bold text-lg text-slate-900">Registrar Nuevo Club</h3>
+                        <button type="button" id="btn-cancelar-edicion-equipo" onclick="cancelarEdicionEquipo()"
+                                class="hidden text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-300">
+                            Cancelar edición
+                        </button>
+                    </div>
+                    <form id="form-equipo" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <input type="hidden" id="eq-id">
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nombre del Club *</label>
+                            <input type="text" id="eq-nombre" required placeholder="Ej. Liverpool FC"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Estadio</label>
+                            <input type="text" id="eq-estadio" placeholder="Ej. Anfield"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ciudad</label>
+                            <input type="text" id="eq-ciudad" placeholder="Ej. Liverpool"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Director Técnico</label>
+                            <input type="text" id="eq-dt" placeholder="Ej. Arne Slot"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700">
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="w-full liga-btn-primary font-bold text-sm px-4 py-2.5 rounded-lg">
+                                <i class="fa-solid fa-plus mr-1"></i> <span id="btn-guardar-equipo-texto">Guardar Club</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Grid de Clubes -->
+                <div id="clubes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-green-950 text-green-200 text-xs py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+            <span><strong>FutebolTv</strong> · Sistema Distribuido con Spring Cloud (Config Server + Eureka + API Gateway + MySQL)</span>
+            <span>Puerto Gateway: :8080</span>
+        </div>
+    </footer>
+
+    <!-- Modal Perfil de Club (demuestra MS2 -> MS3) -->
+    <div id="modal-perfil-club" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="liga-card-header px-6 py-4 flex items-center justify-between">
+                <h3 class="font-extrabold text-base">Perfil del Club</h3>
+                <button type="button" onclick="cerrarModalPerfil()" class="text-green-100 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-perfil-body" class="p-6 space-y-5"></div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

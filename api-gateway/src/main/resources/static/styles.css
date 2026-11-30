@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --liga-green-950: #052e16;
+    --liga-green-900: #14532d;
+    --liga-green-800: #166534;
+    --liga-green-700: #15803d;
+    --liga-green-600: #16a34a;
+    --liga-green-50: #f0fdf4;
+    --liga-border: #e2e8f0;
+    --liga-bg: #ffffff;
+    --liga-surface: #f8fafc;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--liga-surface);
+    color: #0f172a;
+}
+
+.liga-header {
+    background-color: var(--liga-green-900);
+}
+
+.section-bar {
+    background-color: var(--liga-green-800);
+    color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.liga-card {
+    background-color: var(--liga-bg);
+    border: 1px solid var(--liga-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.liga-card-header {
+    background-color: var(--liga-green-800);
+    color: #ffffff;
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+}
+
+.liga-table thead tr {
+    background-color: var(--liga-green-800);
+    color: #ffffff;
+}
+
+.liga-btn-primary {
+    background-color: var(--liga-green-700);
+    color: #ffffff;
+    transition: background-color 0.15s ease;
+}
+
+.liga-btn-primary:hover {
+    background-color: var(--liga-green-800);
+}
+
+.pill-tab {
+    background-color: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    border-radius: 9999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.pill-tab:hover {
+    border-color: var(--liga-green-700);
+    color: var(--liga-green-800);
+}
+
+.pill-tab.active {
+    background-color: var(--liga-green-900);
+    color: #ffffff;
+    border-color: var(--liga-green-900);
+}
+
+.nav-tab {
+    color: #dcfce7;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.nav-tab:hover {
+    color: #ffffff;
+}
+
+.nav-tab.active {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
+    font-weight: 700;
+}
+
+.admin-tab {
+    color: #475569;
+    border-radius: 0.5rem;
+    transition: all 0.15s ease;
+}
+
+.admin-tab:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.admin-tab.active {
+    background-color: var(--liga-green-800);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.zona-CAMPEON {
+    border-left: 4px solid #15803d;
+}
+
+.zona-CLASIFICACION {
+    border-left: 4px solid #22c55e;
+}
+
+.zona-DESCENSO {
+    border-left: 4px solid #dc2626;
+}
+
+.zona-NORMAL {
+    border-left: 4px solid transparent;
+}
+
+.racha-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.racha-G {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+.racha-E {
+    background-color: #94a3b8;
+    color: #ffffff;
+}
+
+.racha-P {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.upload-dropzone {
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 0.625rem;
+    background-color: #f8fafc;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-dropzone:hover {
+    border-color: var(--liga-green-700);
+    background-color: var(--liga-green-50);
+}
+
+.modal-backdrop {
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+}
