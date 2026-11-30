@@ -1,0 +1,15 @@
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: ${SERVICE_HOST:localhost}
+    prefer-ip-address: true
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${SERVICE_HOST:localhost}:${server.port}/eureka/
+  server:
+    enable-self-preservation: false
+    response-cache-update-interval-ms: 3000

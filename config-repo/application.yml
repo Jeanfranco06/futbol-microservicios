@@ -1,0 +1,32 @@
+# ==============================================================================
+# Fútbol Microservicios - Configuración Global Compartida (config-repo)
+# ==============================================================================
+
+info:
+  app:
+    name: "Fútbol Microservicios"
+    description: "Sistema distribuido para registro de resultados de encuentros de fútbol"
+    version: "1.0.0"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    ip-address: ${SERVICE_HOST:127.0.0.1}
+    instance-id: ${spring.application.name}:${SERVICE_HOST:127.0.0.1}:${server.port}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,refresh"
+  endpoint:
+    health:
+      show-details: always

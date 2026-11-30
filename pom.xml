@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.liga.futbol</groupId>
+    <artifactId>futbol-microservicios-parent</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>Fútbol Microservicios - Root Aggregator</name>
+    <description>Sistema Distribuido de Gestión de Encuentros de Fútbol con Config Server, Eureka y API Gateway</description>
+
+    <modules>
+        <module>config-server</module>
+        <module>eureka-server</module>
+        <module>api-gateway</module>
+        <module>equipo-service</module>
+        <module>encuentro-service</module>
+        <module>estadistica-service</module>
+    </modules>
+</project>
